@@ -13,8 +13,8 @@ export function SiapPasangPage() {
       <PageHead id="sp-title" title="Siap Pasang: saya bina untuk anda." titleMark="Siap Pasang:">
         {siap && <p className="sp-price">{siap.priceLabel}</p>}
         <p className="t-3">
-          Saya bina sistem lengkap dalam akaun anda. Harga asas untuk 1 akaun Threads. Akaun tambahan, post
-          bergambar atau penulisan kandungan disebut harga selepas sesi 15 minit.
+          Saya bina sistem lengkap dalam akaun anda. Harga asas untuk 1 akaun Threads. Untuk custom setup selain
+          dalam list, kita discuss dekat Gmeet sesi 15 minit.
         </p>
       </PageHead>
 

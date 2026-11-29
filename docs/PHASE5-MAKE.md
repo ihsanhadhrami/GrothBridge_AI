@@ -1,5 +1,11 @@
 # Phase 5 build spec: Make + Notion delivery
 
+> **As built (2026-11-29).** Phase 5 is done and tested in CHIP test mode. The build differs from this spec in these ways (more in "Built vs spec" at the end, and in docs/PROGRESS.md):
+> - **Drive:** each file is shared on its own. There are no `Starter` or `Runbook` subfolders.
+> - **Runbook date:** Release runbook sets the Notion date property `Runbook released`, which the Resend access scenario reads. Nothing is logged in Notes.
+> - **Revoke access never sets Refunded.** Make can't check CHIP, so the owner sets Refunded by hand.
+> - **Refunds use the Email in Notion,** falling back to the payment email. The match ignores upper and lower case, and only an exact email match is removed.
+
 Written 2026-11-27 from the Worker code as deployed (version `536cc2e4`). Use it to build Phase 5 in Claude chat with the Make and Notion connectors (docs/PLAN.md, "Phase 5"). Nothing in this repo changes Make or Notion.
 
 Build one scenario at a time, test it with the scenario off or on a test order, and switch it on only when the owner says so.

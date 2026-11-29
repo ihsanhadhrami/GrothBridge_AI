@@ -1,6 +1,6 @@
 # Progress and handoff
 
-Last updated: 2026-11-29 (Phase 5: Masterclass delivery passed end to end in CHIP test mode).
+Last updated: 2026-11-29 (Phase 5 done, tested in CHIP test mode).
 
 ## Status
 
@@ -12,7 +12,7 @@ Last updated: 2026-11-29 (Phase 5: Masterclass delivery passed end to end in CHI
 - **Phase 2 (checkout API): done. Approved by the owner on 2026-11-25** after an end-to-end CHIP test-mode run. See "Phase 2: what was built" below. Committed on branch `phase-2-checkout`, not merged or deployed.
 - **Phase 3 (webhook, enquiries, cron): built and unit-tested, committed on branch `phase-3-webhook` (1b285b2, 2026-11-25). Merged to main and deployed 2026-11-27; the paid path passed a live CHIP test-mode run (see Phase 4).** See "Phase 3: what was built" below. The end-to-end run with real CHIP/Notion/Telegram is still to do (see "Phase 3: still to test").
 - **Phase 4 (deploy): done 2026-11-27, awaiting owner review.** See "Phase 4: deploy and live test" below. main fast-forwarded to `phase-3-webhook` (not pushed); live version `536cc2e4`.
-- **Phase 5 (Make + Notion delivery): in progress.** "1. Delivery" is ON for Starter and Masterclass (the Masterclass test passed on 2026-11-29), and "2. Resend access" is tested. Still to do: Release runbook, Masterclass in Resend access, refunds, and Revoke access. See "Phase 5: Make + Notion delivery (2026-11-27/28)" below.
+- **Phase 5 (Make + Notion delivery): done 2026-11-29, tested in CHIP test mode.** See "Phase 5: Make + Notion delivery (2026-11-27 to 29)" below. On branch `phase-5-make`, not merged or deployed.
 - (Phase 4 plan as agreed 2026-11-27, kept for reference:)
   1. The owner runs `npx wrangler secret put` for the CHIP **test** key, CHIP_BRAND_ID, NOTION_TOKEN, NOTION_ORDERS_DB, NOTION_ENQUIRIES_DB, TELEGRAM_BOT_TOKEN and TELEGRAM_ADMIN_CHAT_ID. CHIP_PUBLIC_KEY waits for the refund webhook in the CHIP portal.
   2. Merge `phase-3-webhook` to main and deploy (`npm run build && npx wrangler deploy`). Only once the owner says so.
@@ -34,19 +34,33 @@ Last updated: 2026-11-29 (Phase 5: Masterclass delivery passed end to end in CHI
   - Put the buyer's name, email and phone, reference = order ID, and the product and package on the CHIP purchase (see "Decisions" below). Build the CHIP redirect and callback URLs from `site.url`.
   - The SSM address is deliberately not on the site (owner's choice, 2026-11-24), even though CHIP asked for it.
 
-## Phase 5: Make + Notion delivery (2026-11-27/28)
+## Phase 5: Make + Notion delivery (2026-11-27 to 29)
 
 Built in Claude chat with the Make and Notion connectors, from [docs/PHASE5-MAKE.md](PHASE5-MAKE.md). Nothing in Make or Notion is set up from this repo.
 
 - **Make plan upgraded to Core.** Core has no team custom variables, so the shared secret is in the formula of module 2 of "1. Delivery". The chat ids are there too.
 - **Folder `growthbridge.my`:**
   - **"1. Delivery" (id 8841426): ON.**
-    - Built and tested: the signature check, and Route A (Starter delivery).
-    - Not built yet: a paid Masterclass order or a refund only sends a Telegram alert.
-  - **"2. Resend access" (id 8852891): on demand, tested.** It shares the files with the email in Notion, keeps the invoice number (or issues one), revokes the old invite and makes a new one, rebuilds the invoice PDF (the old copy goes to the bin), sends the email, sets Delivered, and unticks the box.
+    - The signature check.
+    - Route A delivers Starter and Masterclass. Masterclass adds the booking paragraph and the Masterclass invoice lines.
+    - Route B handles refunds:
+      - **Full refund:** Drive access is removed on all 4 files (manual, video, Runbook PDF, Runbook MD), the Telegram invite is revoked, and Notion is set to Refunded.
+      - **Partial refund:** a Notes line and an alert to the owner; access is kept.
+      - **Anything else** (already Refunded, the amount missing or zero, a CHIP id that doesn't match): an alert only.
+  - **"2. Resend access" (id 8852891): on demand, Starter and Masterclass.**
+    - It shares the files with the email in Notion, keeps the invoice number (or issues one), revokes the old invite and makes a new one, rebuilds the invoice PDF (the old copy goes to the bin), sends the email, sets Delivered, and unticks the box.
+    - It shares the Runbook again only if "Runbook released" is set.
+  - **"3. Release runbook" (id 8864191): on demand.** It shares the Runbook PDF and MD, sends the Runbook email, and sets "Runbook released" to today.
+  - **"4. Revoke access" (id 8870175): on demand.**
+    - It removes the same access as a full refund, but it never changes the Status, because Make can't check CHIP. The owner sets Refunded by hand.
+    - It never removes the file owner.
+  - **Refund and Revoke access:**
+    - They use the Email in Notion, falling back to the payment email.
+    - They match it without regard to upper or lower case, and remove only an exact email match.
+  - **Access is per email address.** If one email address bought twice and one of those orders is refunded in full, both orders lose access. Fix it with Resend access on the order that should keep access.
   - **Data store `gb-invoice-counter` (276189):**
-    - `live-2026` = 1, because GB-2026-001 was a manual invoice
-    - `test-2026` = 4
+    - `live-2026` = 1, because GB-2026-001 was a manual invoice. The next live invoice is GB-2026-002.
+    - `test-2026` = 5
   - **Connections:** new Gmail, Google Docs, Google Drive and Telegram connections (the admin bot, also an admin of the support group), plus a **Notion Internal** integration "Make – GB store" that can open Orders only. The autopost scenario and its connections were not touched.
 - **Owner decisions:**
   - Invoice numbers continue the manual series: GB-<year>-NNN, reset each January. Test orders get TEST-GB-<year>-NNN.
@@ -55,7 +69,7 @@ Built in Claude chat with the Make and Notion connectors, from [docs/PHASE5-MAKE
   - Invoice template: the Google Doc "Invois – templat Make (jangan ubah {{…}})" in the Drive folder "Client's Invoice". The invoice PDFs are saved there too.
   - A refunded buyer who has already joined the Telegram group: the owner removes them by hand.
   - Package display names are mapped in Make for now (spec decision 4).
-- **Tests passed (CHIP test mode):**
+- **Tests passed (CHIP test mode):** test orders SNST, XC5C, LLNM (failed before a fix) and 53NY, plus Masterclass order 4ZNS. Details:
   - The HMAC test vector in Make (exec ddcabd1b…; the negative control is a9be9970…).
   - Bad signature → alert only, nothing done (a6bf4fe9…).
   - `GB-20261128000623-SNST`: delivered by the Worker's cron re-send (0dde8df4…), invoice TEST-GB-2026-001. Replaying a duplicate stopped at the Paid filter (bd9c38f7…).
@@ -86,14 +100,10 @@ Built in Claude chat with the Make and Notion connectors, from [docs/PHASE5-MAKE
   - Files are shared before the invoice number is taken, so failed orders don't use up numbers.
   - The error routes set the row to Failed first, then alert.
   - About 22 operations per delivery and about 24 per resend.
-- **Still to do:**
-  1. Masterclass:
-     - The Delivery branch is **built and passed** (2026-11-29, order 4ZNS above).
-     - Still to do: Scenario 3 (Release runbook; test it by ticking Release runbook on 4ZNS, then Run once), and Masterclass in Scenario 2.
-  2. Route B (refunds) in "1. Delivery". Test it by refunding XC5C in the CHIP portal (test mode).
-  3. Scenario 4, Revoke access.
-  4. Owner: a new admin-bot token (@BotFather `/revoke`). Then update the Make Telegram connection, run `wrangler secret put TELEGRAM_BOT_TOKEN`, and update `.dev.vars`. Do all of it at once: the Worker's alerts stop when the old token dies.
-  5. This repo: the checkout Gmail note. **Done on `phase-5-make` (2026-11-28), not deployed:** the email field's hint, and one sentence in the "Penghantaran" FAQ.
+- **This repo:** the checkout Gmail note (the email field's hint, plus one sentence in the "Penghantaran" FAQ). Committed on `phase-5-make` in 6e48a64; not deployed.
+- **Left for Phase 6:**
+  - The owner rotates the admin-bot token (@BotFather `/revoke`), then puts the new one in the Make Telegram connection, in `wrangler secret put TELEGRAM_BOT_TOKEN` and in `.dev.vars`, all at once. The Worker's alerts stop when the old token dies.
+  - Live CHIP keys and the live refund webhook (see Phase 4).
 
 ## Phase 4: deploy and live test (2026-11-27)
 
@@ -362,7 +372,6 @@ Built in Claude chat with the Make and Notion connectors, from [docs/PHASE5-MAKE
 
 - `LEGAL_LAST_UPDATED` in `src/data/site.ts`: fill in at Phase 6, on the day live CHIP keys go on after the test purchase. The build prints a reminder while it's null.
 - Optional: a video version that ends on growthbridge.my instead of "DM @ihsaaann__".
-- **Masterclass delivery email:** check the 4ZNS email in the buyer's inbox (booking link, Masterclass paragraph, invoice PDF, Drive access).
 - **Admin-bot token rotation:** `/revoke` in @BotFather, then the new token in the Make Telegram connection, `wrangler secret put TELEGRAM_BOT_TOKEN` and `.dev.vars`, all at once.
 
 ## How to run

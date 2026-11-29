@@ -1,6 +1,6 @@
 # Progress and handoff
 
-Last updated: 2026-11-29 (Phase 6: live; the first real purchase and its refund both passed).
+Last updated: 2026-11-29 (live; Siap Pasang page text updated after launch).
 
 ## Status
 
@@ -57,6 +57,14 @@ Last updated: 2026-11-29 (Phase 6: live; the first real purchase and its refund 
      - the owner checks the inbox: the email arrived without the `[UJIAN]` prefix
   2. Refund it in full in the CHIP portal (live). The live webhook should reach the Worker, and Make Route B should remove the Drive access, revoke the invite and set Refunded.
   3. Remove the buyer from the Telegram group by hand, if they joined.
+
+## After launch: site changes
+
+- **2026-11-29: Siap Pasang page text** (commit 2d7c6f6, deployed as Worker version `574897e2`). In `src/pages/SimplePages.tsx`, under the page title, the owner's new sentence replaced the old one:
+  - Old: "Akaun tambahan, post bergambar atau penulisan kandungan disebut harga selepas sesi 15 minit."
+  - New: "Untuk custom setup selain dalam list, kita discuss dekat Gmeet sesi 15 minit."
+  - The first two sentences and the "Disebut harga berasingan" list (from `src/data/products.ts`) are unchanged.
+  - Checked live: the new sentence is on `/siap-pasang` and the old one is gone; the main routes return 200; checkout is still on.
 - (Phase 4 plan as agreed 2026-11-27, kept for reference:)
   1. The owner runs `npx wrangler secret put` for the CHIP **test** key, CHIP_BRAND_ID, NOTION_TOKEN, NOTION_ORDERS_DB, NOTION_ENQUIRIES_DB, TELEGRAM_BOT_TOKEN and TELEGRAM_ADMIN_CHAT_ID. CHIP_PUBLIC_KEY waits for the refund webhook in the CHIP portal.
   2. Merge `phase-3-webhook` to main and deploy (`npm run build && npx wrangler deploy`). Only once the owner says so.

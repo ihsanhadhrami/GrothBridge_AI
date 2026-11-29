@@ -48,7 +48,7 @@ Last updated: 2026-11-29 (Phase 6: live; the first real purchase and its refund 
   - CHIP: `refunded`, `is_test: false`, refundable amount 0. History: created → viewed → pending_execute → paid → pending_refund → refunded.
   - Notion: **Refunded** at 19:17 MYT, with Notes "Make: refunded RM89.00, access removed 2026-11-29 19:16 MYT". The invoice number GB-2026-002 stays on the row.
   - This proves the live refund webhook, the live `CHIP_PUBLIC_KEY`, and Make's refund handling (Route B) end to end.
-  - The owner checks by hand: the Drive files are closed to the buyer, the invite is revoked, and the buyer is removed from the Telegram group if they joined.
+  - **Checked by the owner (2026-11-29):** the buyer's Drive access and Telegram access are removed.
 - **Next (owner):**
   1. One real purchase: Starter, RM89 (done above). Afterwards Claude checks:
      - CHIP: `is_test` false, `paid`, 8900 sen

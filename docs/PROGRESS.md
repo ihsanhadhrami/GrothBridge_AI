@@ -1,6 +1,6 @@
 # Progress and handoff
 
-Last updated: 2026-11-28 (Phase 5: Starter delivery and Resend access built in Make).
+Last updated: 2026-11-29 (Phase 5: Masterclass delivery passed end to end in CHIP test mode).
 
 ## Status
 
@@ -12,7 +12,7 @@ Last updated: 2026-11-28 (Phase 5: Starter delivery and Resend access built in M
 - **Phase 2 (checkout API): done. Approved by the owner on 2026-11-25** after an end-to-end CHIP test-mode run. See "Phase 2: what was built" below. Committed on branch `phase-2-checkout`, not merged or deployed.
 - **Phase 3 (webhook, enquiries, cron): built and unit-tested, committed on branch `phase-3-webhook` (1b285b2, 2026-11-25). Merged to main and deployed 2026-11-27; the paid path passed a live CHIP test-mode run (see Phase 4).** See "Phase 3: what was built" below. The end-to-end run with real CHIP/Notion/Telegram is still to do (see "Phase 3: still to test").
 - **Phase 4 (deploy): done 2026-11-27, awaiting owner review.** See "Phase 4: deploy and live test" below. main fast-forwarded to `phase-3-webhook` (not pushed); live version `536cc2e4`.
-- **Phase 5 (Make + Notion delivery): in progress.** "1. Delivery" (Starter) is ON and "2. Resend access" is tested. Masterclass, refunds and Revoke access are still to do. See "Phase 5: Make + Notion delivery (2026-11-27/28)" below.
+- **Phase 5 (Make + Notion delivery): in progress.** "1. Delivery" is ON for Starter and Masterclass (the Masterclass test passed on 2026-11-29), and "2. Resend access" is tested. Still to do: Release runbook, Masterclass in Resend access, refunds, and Revoke access. See "Phase 5: Make + Notion delivery (2026-11-27/28)" below.
 - (Phase 4 plan as agreed 2026-11-27, kept for reference:)
   1. The owner runs `npx wrangler secret put` for the CHIP **test** key, CHIP_BRAND_ID, NOTION_TOKEN, NOTION_ORDERS_DB, NOTION_ENQUIRIES_DB, TELEGRAM_BOT_TOKEN and TELEGRAM_ADMIN_CHAT_ID. CHIP_PUBLIC_KEY waits for the refund webhook in the CHIP portal.
   2. Merge `phase-3-webhook` to main and deploy (`npm run build && npx wrangler deploy`). Only once the owner says so.
@@ -70,6 +70,16 @@ Built in Claude chat with the Make and Notion connectors, from [docs/PHASE5-MAKE
     - no invoice number was used
     - then fixed through Resend access (f748b1ff…, TEST-GB-2026-004), and re-run with the old invite revoked (ea3975f2…)
   - `GB-20261128005928-LLNM` failed before that fix and keeps TEST-GB-2026-003.
+  - **Masterclass, end to end (2026-11-29): passed.** Test order `GB-20261129115502-4ZNS`:
+    - Made through the live `POST /api/checkout`: package masterclass, buyer email ainulmardhiahroom@gmail.com, name "Ujian Phase 5 Masterclass", placeholder phone. Paid by the owner with the test card.
+    - CHIP: `paid`, `is_test`, Visa. The total and the payment amount are both 25900 sen. Paid at 03:56:50 UTC (11:56:50 MYT). History: created → viewed → pending_execute → paid.
+    - Notion, about 10 s later (03:57:00 UTC):
+      - Status **Delivered**; Invoice no. **TEST-GB-2026-005** (follows 004)
+      - Telegram invite set; Support ends 2026-12-13
+      - Paid at 03:56 UTC; Notes "Make: delivered 2026-11-29 11:57 MYT, invoice TEST-GB-2026-005"
+      - Release runbook unticked; Runbook released and Session date empty
+    - Checked by reading CHIP and Notion through their APIs (read-only). **The buyer's inbox was not checked from here.** Still to confirm there: the booking link and the Masterclass paragraph, no runbook yet, the invoice PDF, and the Drive links opening for that Gmail.
+    - The Orders database now also has the properties `Support ends`, `Runbook released` and `Session date` (added by the owner in Notion).
 - **Known behaviour (differences from PHASE5-MAKE.md):**
   - Sequential processing is on, so Make answers every webhook with 200 itself and ignores the Webhook response modules. A bad signature gets 200, not 401, and only triggers an alert.
   - A failed Drive share is a module error in Make, so the email asking for a Gmail address is sent from the error route.
@@ -77,8 +87,9 @@ Built in Claude chat with the Make and Notion connectors, from [docs/PHASE5-MAKE
   - The error routes set the row to Failed first, then alert.
   - About 22 operations per delivery and about 24 per resend.
 - **Still to do:**
-  1. Masterclass, waiting on the booking link and the owner's OK on the invoice lines and the email paragraph: the Delivery branch, Scenario 3 (Release runbook), and Masterclass in Scenario 2.
-     - **Don't turn `PAYMENTS_ENABLED` on before this is built.** Until then, a paid Masterclass order stays Paid: the cron re-sends it every 15 minutes (an alert each time in Make), then sets it Failed after 24 h.
+  1. Masterclass:
+     - The Delivery branch is **built and passed** (2026-11-29, order 4ZNS above).
+     - Still to do: Scenario 3 (Release runbook; test it by ticking Release runbook on 4ZNS, then Run once), and Masterclass in Scenario 2.
   2. Route B (refunds) in "1. Delivery". Test it by refunding XC5C in the CHIP portal (test mode).
   3. Scenario 4, Revoke access.
   4. Owner: a new admin-bot token (@BotFather `/revoke`). Then update the Make Telegram connection, run `wrangler secret put TELEGRAM_BOT_TOKEN`, and update `.dev.vars`. Do all of it at once: the Worker's alerts stop when the old token dies.
@@ -351,7 +362,7 @@ Built in Claude chat with the Make and Notion connectors, from [docs/PHASE5-MAKE
 
 - `LEGAL_LAST_UPDATED` in `src/data/site.ts`: fill in at Phase 6, on the day live CHIP keys go on after the test purchase. The build prints a reminder while it's null.
 - Optional: a video version that ends on growthbridge.my instead of "DM @ihsaaann__".
-- **Masterclass booking link** (Cal.com or Calendly), plus an OK on the Masterclass invoice lines and email paragraph. Masterclass delivery waits for these.
+- **Masterclass delivery email:** check the 4ZNS email in the buyer's inbox (booking link, Masterclass paragraph, invoice PDF, Drive access).
 - **Admin-bot token rotation:** `/revoke` in @BotFather, then the new token in the Make Telegram connection, `wrangler secret put TELEGRAM_BOT_TOKEN` and `.dev.vars`, all at once.
 
 ## How to run

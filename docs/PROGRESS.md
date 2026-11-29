@@ -1,6 +1,6 @@
 # Progress and handoff
 
-Last updated: 2026-11-29 (Phase 5 done, tested in CHIP test mode).
+Last updated: 2026-11-29 (Phase 6: live on CHIP live keys, payments on; awaiting the first real purchase and the refund test).
 
 ## Status
 
@@ -12,7 +12,46 @@ Last updated: 2026-11-29 (Phase 5 done, tested in CHIP test mode).
 - **Phase 2 (checkout API): done. Approved by the owner on 2026-11-25** after an end-to-end CHIP test-mode run. See "Phase 2: what was built" below. Committed on branch `phase-2-checkout`, not merged or deployed.
 - **Phase 3 (webhook, enquiries, cron): built and unit-tested, committed on branch `phase-3-webhook` (1b285b2, 2026-11-25). Merged to main and deployed 2026-11-27; the paid path passed a live CHIP test-mode run (see Phase 4).** See "Phase 3: what was built" below. The end-to-end run with real CHIP/Notion/Telegram is still to do (see "Phase 3: still to test").
 - **Phase 4 (deploy): done 2026-11-27, awaiting owner review.** See "Phase 4: deploy and live test" below. main fast-forwarded to `phase-3-webhook` (not pushed); live version `536cc2e4`.
-- **Phase 5 (Make + Notion delivery): done 2026-11-29, tested in CHIP test mode.** See "Phase 5: Make + Notion delivery (2026-11-27 to 29)" below. On branch `phase-5-make`, not merged or deployed.
+- **Phase 5 (Make + Notion delivery): done 2026-11-29, tested in CHIP test mode.** See "Phase 5: Make + Notion delivery (2026-11-27 to 29)" below. Merged to main and deployed with Phase 6.
+- **Phase 6 (go live): LIVE since 2026-11-29, awaiting the first real purchase and the refund test.** See "Phase 6: go live" below.
+
+## Phase 6: go live (2026-11-29)
+
+- **Done by the owner:**
+  - CHIP merchant account approved for live payments.
+  - Live `CHIP_SECRET_KEY` set on the Worker. `CHIP_BRAND_ID` is the same in live, so it was left unchanged.
+  - **Live** refund webhook created in the CHIP portal (URL `/api/webhooks/chip`, `payment.refunded` only). Its public key is set as `CHIP_PUBLIC_KEY`.
+  - Admin-bot token rotated at 15:38 MYT. The new token is on the Worker (`TELEGRAM_BOT_TOKEN`), in the Make Telegram connection and in `.dev.vars`. Make and Worker alerts were re-tested afterwards.
+  - Every value was entered with `wrangler secret put`; none was shown in chat.
+- **Checked before deploy:**
+  - 0 Notion orders were Pending or Paid, so no leftover test order meets the live key.
+  - A wrongly signed POST to the live `/api/webhooks/chip` got **400 `invalid signature`**, not a 500, so the Worker fetches and uses CHIP's live company key.
+- **Repo changes** (commit 84bfd2d on `phase-5-make`, main fast-forwarded to it):
+  - `PAYMENTS_ENABLED = true`. `ENQUIRY_API_ENABLED` is still false, so the Siap Pasang form still opens the email app.
+  - `LEGAL_LAST_UPDATED = '29 November 2026'`.
+  - Polisi Penghantaran, "Cara penghantaran": "Bahan dikongsi melalui Google Drive, jadi anda perlukan akaun Google (Gmail) untuk emel yang anda gunakan semasa membeli."
+  - `tests/cron.test.ts` mocks the launch switch and covers both cases: before launch the missing key is logged only; after launch it sends a Telegram alert. 96 tests.
+  - Checked at 390 px in `vite preview`: the Starter and Masterclass forms show "Bayar RM89" / "Bayar RM259", post to `/api/checkout`, have no pre-launch text, and the page doesn't scroll sideways.
+- **Deployed 2026-11-29:** Worker version **`46daf90a`**, cron `*/15 * * * *`. main is not pushed to GitHub.
+- **Verified live after the deploy:**
+  - All 9 routes, sitemap, robots, og image and video → 200; an unknown path → 404; www → 301 to the apex.
+  - The product page has the real checkout form (`action="/api/checkout" method="post"`, "Bayar RM89"), no "Pembayaran dibuka tidak lama lagi", and the Gmail hint.
+  - `/penghantaran` shows "Kemas kini terakhir: 29 November 2026" and the new line.
+  - `GET /api/checkout` → 405; an empty POST → 400.
+  - No purchase was made from here.
+- **First real purchase: passed (2026-11-29).** Order `GB-20261129191113-B3VC`, Starter:
+  - CHIP: `paid`, **`is_test: false`**, total and payment both 8900 sen.
+  - Notion: **Delivered** about 1 minute after checkout (19:11 → 19:12 MYT), invoice **GB-2026-002**, no test-mode note, Telegram invite set, Support ends 2026-12-13.
+  - The owner confirmed the invoice is correct.
+  - Found during this check: `.dev.vars` held the **live** CHIP key (the CHIP read only worked with the live key). The owner is putting the test key back; then rebuild so `dist/` gets it too.
+- **Next (owner):**
+  1. One real purchase: Starter, RM89 (done above). Afterwards Claude checks:
+     - CHIP: `is_test` false, `paid`, 8900 sen
+     - Notion: Delivered, with no "CHIP test mode" note
+     - invoice **GB-2026-002**
+     - the owner checks the inbox: the email arrived without the `[UJIAN]` prefix
+  2. Refund it in full in the CHIP portal (live). The live webhook should reach the Worker, and Make Route B should remove the Drive access, revoke the invite and set Refunded.
+  3. Remove the buyer from the Telegram group by hand, if they joined.
 - (Phase 4 plan as agreed 2026-11-27, kept for reference:)
   1. The owner runs `npx wrangler secret put` for the CHIP **test** key, CHIP_BRAND_ID, NOTION_TOKEN, NOTION_ORDERS_DB, NOTION_ENQUIRIES_DB, TELEGRAM_BOT_TOKEN and TELEGRAM_ADMIN_CHAT_ID. CHIP_PUBLIC_KEY waits for the refund webhook in the CHIP portal.
   2. Merge `phase-3-webhook` to main and deploy (`npm run build && npx wrangler deploy`). Only once the owner says so.
@@ -101,9 +140,7 @@ Built in Claude chat with the Make and Notion connectors, from [docs/PHASE5-MAKE
   - The error routes set the row to Failed first, then alert.
   - About 22 operations per delivery and about 24 per resend.
 - **This repo:** the checkout Gmail note (the email field's hint, plus one sentence in the "Penghantaran" FAQ). Committed on `phase-5-make` in 6e48a64; not deployed.
-- **Left for Phase 6:**
-  - The owner rotates the admin-bot token (@BotFather `/revoke`), then puts the new one in the Make Telegram connection, in `wrangler secret put TELEGRAM_BOT_TOKEN` and in `.dev.vars`, all at once. The Worker's alerts stop when the old token dies.
-  - Live CHIP keys and the live refund webhook (see Phase 4).
+- **Left for Phase 6 (all done 2026-11-29; see "Phase 6: go live"):** the admin-bot token rotation, the live CHIP keys and the live refund webhook.
 
 ## Phase 4: deploy and live test (2026-11-27)
 
@@ -370,9 +407,9 @@ Built in Claude chat with the Make and Notion connectors, from [docs/PHASE5-MAKE
 
 ## Waiting for the owner (remind every phase)
 
-- `LEGAL_LAST_UPDATED` in `src/data/site.ts`: fill in at Phase 6, on the day live CHIP keys go on after the test purchase. The build prints a reminder while it's null.
+- **The first real purchase (Starter RM89) and its full refund** (see "Phase 6: go live", Next).
+- `LEGAL_LAST_UPDATED` is '29 November 2026' (go-live day). Update it whenever the legal text changes.
 - Optional: a video version that ends on growthbridge.my instead of "DM @ihsaaann__".
-- **Admin-bot token rotation:** `/revoke` in @BotFather, then the new token in the Make Telegram connection, `wrangler secret put TELEGRAM_BOT_TOKEN` and `.dev.vars`, all at once.
 
 ## How to run
 

@@ -17,6 +17,15 @@ import {
   type World,
 } from './fakes';
 
+// The launch switch is set per test, so these tests don't depend on its value in src/config.ts.
+const launch = vi.hoisted(() => ({ paymentsEnabled: false }));
+vi.mock('../src/config', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('../src/config')>()),
+  get PAYMENTS_ENABLED() {
+    return launch.paymentsEnabled;
+  },
+}));
+
 /** The 15-minute reconciliation (worker/cron.ts) against the fake world. */
 
 let world: World;
@@ -168,10 +177,23 @@ describe('limits and failures', () => {
   });
 
   it('not configured before launch: logged, no Telegram alert', async () => {
+    launch.paymentsEnabled = false;
     const report = await reconcile(makeEnv({ CHIP_SECRET_KEY: undefined }));
     expect(report.problems[0]).toMatch(/CHIP_SECRET_KEY/);
     expect(alerts(world)).toEqual([]);
     expect(console.warn).toHaveBeenCalled();
+  });
+
+  it('not configured after launch: Telegram alert', async () => {
+    launch.paymentsEnabled = true;
+    try {
+      const report = await reconcile(makeEnv({ CHIP_SECRET_KEY: undefined }));
+      expect(report.problems[0]).toMatch(/CHIP_SECRET_KEY/);
+      expect(alerts(world)).toHaveLength(1);
+      expect(alerts(world)[0]).toMatch(/CHIP_SECRET_KEY/);
+    } finally {
+      launch.paymentsEnabled = false;
+    }
   });
 
   it('the scheduled handler runs it', async () => {

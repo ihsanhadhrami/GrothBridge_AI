@@ -367,7 +367,8 @@ export const penghantaran: LegalDoc = {
         <p>
           Selepas bayaran berjaya, emel dengan akses manual, video, jemputan group Telegram dan invois dihantar
           secara automatik ke emel yang anda berikan semasa membeli. Pastikan emel anda betul. Akses diberi kepada
-          emel tersebut sahaja.
+          emel tersebut sahaja. Bahan dikongsi melalui Google Drive, jadi anda perlukan akaun Google (Gmail) untuk
+          emel yang anda gunakan semasa membeli.
         </p>
       ),
     },

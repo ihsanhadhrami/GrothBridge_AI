@@ -7,7 +7,7 @@
  * never calls /api/checkout. POST /api/checkout is built and tested in CHIP
  * test mode (Phase 2); turn this on once the Worker has the CHIP secrets.
  */
-export const PAYMENTS_ENABLED: boolean = false;
+export const PAYMENTS_ENABLED: boolean = true;
 
 /**
  * ENQUIRY_API_ENABLED: the Siap Pasang form. While false, the form opens the

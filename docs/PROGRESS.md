@@ -1,6 +1,6 @@
 # Progress and handoff
 
-Last updated: 2026-11-29 (Phase 6: live on CHIP live keys, payments on; awaiting the first real purchase and the refund test).
+Last updated: 2026-11-29 (Phase 6: live; the first real purchase and its refund both passed).
 
 ## Status
 
@@ -13,7 +13,7 @@ Last updated: 2026-11-29 (Phase 6: live on CHIP live keys, payments on; awaiting
 - **Phase 3 (webhook, enquiries, cron): built and unit-tested, committed on branch `phase-3-webhook` (1b285b2, 2026-11-25). Merged to main and deployed 2026-11-27; the paid path passed a live CHIP test-mode run (see Phase 4).** See "Phase 3: what was built" below. The end-to-end run with real CHIP/Notion/Telegram is still to do (see "Phase 3: still to test").
 - **Phase 4 (deploy): done 2026-11-27, awaiting owner review.** See "Phase 4: deploy and live test" below. main fast-forwarded to `phase-3-webhook` (not pushed); live version `536cc2e4`.
 - **Phase 5 (Make + Notion delivery): done 2026-11-29, tested in CHIP test mode.** See "Phase 5: Make + Notion delivery (2026-11-27 to 29)" below. Merged to main and deployed with Phase 6.
-- **Phase 6 (go live): LIVE since 2026-11-29, awaiting the first real purchase and the refund test.** See "Phase 6: go live" below.
+- **Phase 6 (go live): LIVE since 2026-11-29. The first real purchase (B3VC) and its full refund both passed.** See "Phase 6: go live" below.
 
 ## Phase 6: go live (2026-11-29)
 
@@ -44,6 +44,11 @@ Last updated: 2026-11-29 (Phase 6: live on CHIP live keys, payments on; awaiting
   - Notion: **Delivered** about 1 minute after checkout (19:11 → 19:12 MYT), invoice **GB-2026-002**, no test-mode note, Telegram invite set, Support ends 2026-12-13.
   - The owner confirmed the invoice is correct.
   - Found during this check: `.dev.vars` held the **live** CHIP key (the CHIP read only worked with the live key). The owner is putting the test key back; then rebuild so `dist/` gets it too.
+- **Live refund: passed (2026-11-29).** The owner refunded B3VC in full in the CHIP portal (live).
+  - CHIP: `refunded`, `is_test: false`, refundable amount 0. History: created → viewed → pending_execute → paid → pending_refund → refunded.
+  - Notion: **Refunded** at 19:17 MYT, with Notes "Make: refunded RM89.00, access removed 2026-11-29 19:16 MYT". The invoice number GB-2026-002 stays on the row.
+  - This proves the live refund webhook, the live `CHIP_PUBLIC_KEY`, and Make's refund handling (Route B) end to end.
+  - The owner checks by hand: the Drive files are closed to the buyer, the invite is revoked, and the buyer is removed from the Telegram group if they joined.
 - **Next (owner):**
   1. One real purchase: Starter, RM89 (done above). Afterwards Claude checks:
      - CHIP: `is_test` false, `paid`, 8900 sen
@@ -407,7 +412,7 @@ Built in Claude chat with the Make and Notion connectors, from [docs/PHASE5-MAKE
 
 ## Waiting for the owner (remind every phase)
 
-- **The first real purchase (Starter RM89) and its full refund** (see "Phase 6: go live", Next).
+- **`.dev.vars`: put the CHIP test key back** (it held the live key on 2026-11-29), then rebuild so `dist/` gets it. Otherwise a local `vite preview` checkout creates real purchases.
 - `LEGAL_LAST_UPDATED` is '29 November 2026' (go-live day). Update it whenever the legal text changes.
 - Optional: a video version that ends on growthbridge.my instead of "DM @ihsaaann__".
 

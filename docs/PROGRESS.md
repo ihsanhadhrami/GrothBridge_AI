@@ -43,7 +43,7 @@ Last updated: 2026-11-29 (Phase 6: live; the first real purchase and its refund 
   - CHIP: `paid`, **`is_test: false`**, total and payment both 8900 sen.
   - Notion: **Delivered** about 1 minute after checkout (19:11 → 19:12 MYT), invoice **GB-2026-002**, no test-mode note, Telegram invite set, Support ends 2026-12-13.
   - The owner confirmed the invoice is correct.
-  - Found during this check: `.dev.vars` held the **live** CHIP key (the CHIP read only worked with the live key). The owner is putting the test key back; then rebuild so `dist/` gets it too.
+  - Found during this check: `.dev.vars` held the **live** CHIP key (the CHIP read only worked with the live key). **Fixed the same day (19:23):** the owner put the test key back, and it was verified without printing it (it reads test order 4ZNS; CHIP answers 404 for live order B3VC). `dist/` was rebuilt, and its copy matches.
 - **Live refund: passed (2026-11-29).** The owner refunded B3VC in full in the CHIP portal (live).
   - CHIP: `refunded`, `is_test: false`, refundable amount 0. History: created → viewed → pending_execute → paid → pending_refund → refunded.
   - Notion: **Refunded** at 19:17 MYT, with Notes "Make: refunded RM89.00, access removed 2026-11-29 19:16 MYT". The invoice number GB-2026-002 stays on the row.
@@ -412,7 +412,6 @@ Built in Claude chat with the Make and Notion connectors, from [docs/PHASE5-MAKE
 
 ## Waiting for the owner (remind every phase)
 
-- **`.dev.vars`: put the CHIP test key back** (it held the live key on 2026-11-29), then rebuild so `dist/` gets it. Otherwise a local `vite preview` checkout creates real purchases.
 - `LEGAL_LAST_UPDATED` is '29 November 2026' (go-live day). Update it whenever the legal text changes.
 - Optional: a video version that ends on growthbridge.my instead of "DM @ihsaaann__".
 
